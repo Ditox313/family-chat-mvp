@@ -1,0 +1,18 @@
+<!doctype html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Family Chat</title>
+<style>body{font-family:Arial;margin:0;background:#0f172a;color:#e2e8f0} .wrap{max-width:820px;margin:0 auto;padding:16px}.card{background:#111827;border:1px solid #1f2937;border-radius:12px;padding:12px;margin-bottom:12px} input,button{padding:10px;border-radius:8px;border:1px solid #334155;background:#0b1220;color:#fff} button{cursor:pointer} #msgs{height:55vh;overflow:auto;padding:8px;background:#0b1220;border-radius:8px} .m{margin:8px 0;padding:8px;border-radius:8px;background:#1e293b}</style>
+</head><body><div class="wrap"><h2>Family Chat (MVP)</h2>
+<div id="auth" class="card"><input id="email" placeholder="email"> <input id="pass" type="password" placeholder="пароль"> <button onclick="reg()">Регистрация</button> <button onclick="login()">Вход</button></div>
+<div id="chat" class="card" style="display:none"><div id="me"></div><div id="msgs"></div><div style="display:flex;gap:8px;margin-top:8px"><input id="text" style="flex:1" placeholder="сообщение"><button onclick="sendMsg()">Отправить</button></div><div style="margin-top:8px"><input type="file" id="file"><button onclick="sendFile()">Отправить файл</button></div></div>
+</div>
+<script src="/socket.io/socket.io.js"></script><script>
+const $=id=>document.getElementById(id); const msgs=$('msgs');
+function draw(m){const d=document.createElement('div');d.className='m';d.innerHTML=`<b>${m.email}</b> <small>${m.created_at||''}</small><br>`+(m.type==='file'?`📎 <a href="${m.file_path}" target="_blank">${m.file_name}</a>`:m.body);msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight}
+async function api(u,o={}){const r=await fetch(u,{credentials:'include',...o});const j=await r.json();if(!r.ok)throw j;return j}
+async function me(){try{const r=await api('/api/me');$('auth').style.display='none';$('chat').style.display='block';$('me').textContent='Вы: '+r.user.email;msgs.innerHTML='';(await api('/api/messages')).items.forEach(draw);startSocket()}catch{}}
+async function reg(){try{await api('/api/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:$('email').value,password:$('pass').value})});me()}catch(e){alert(JSON.stringify(e))}}
+async function login(){try{await api('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:$('email').value,password:$('pass').value})});me()}catch(e){alert(JSON.stringify(e))}}
+async function sendMsg(){const body=$('text').value.trim();if(!body)return;await api('/api/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({body})});$('text').value=''}
+async function sendFile(){const f=$('file').files[0];if(!f)return;const fd=new FormData();fd.append('file',f);await api('/api/upload',{method:'POST',body:fd});$('file').value=''}
+function startSocket(){const s=io();s.on('new_message',draw)}
+me();
+</script></body></html>
