@@ -145,6 +145,7 @@ async function directChatBetween(a, b) {
 
 async function chatList(userId) {
   return all(`SELECT c.id, c.type, c.created_at,
+      u.id AS peer_id,
       u.email AS peer_email,
       lm.body AS last_body,
       lm.type AS last_type,

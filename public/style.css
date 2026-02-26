@@ -77,8 +77,23 @@ button { cursor: pointer; }
   padding: 8px;
   cursor: pointer;
 }
-.chat-item.active { outline: 1px solid #4f7ee8; background: #17233a; }
-.chat-item small { color: var(--muted); }
+.chat-item.active,
+.contact-item.active {
+  outline: 1px solid #4f7ee8;
+  background: #17233a;
+}
+.chat-item small, .user-item small { color: var(--muted); }
+
+.messages-state {
+  margin: auto;
+  text-align: center;
+  color: var(--muted);
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+}
+.messages.is-loading .messages-state { color: #bcd0f7; }
+.messages.is-error .messages-state { color: #ffb4b4; }
 
 .chat-main { display: flex; flex-direction: column; min-height: 70vh; }
 .chat-header { padding: 12px; border-bottom: 1px solid var(--line); font-weight: 600; }
